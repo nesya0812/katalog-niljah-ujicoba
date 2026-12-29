@@ -620,7 +620,7 @@
     }
 
     async function apiGetAll(pin) {
-      if (!API_URL || API_URL.includes('ISI_DEPLOYMENT_ID_KAMU')) {
+      if (!API_URL) {
         throw new Error('API_URL di index.html belum diisi.');
       }
       const url = `${API_URL}?action=all&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
