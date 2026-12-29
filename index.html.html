@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Katalog Ijazah NILJAH</title>
+  <style>
+    :root {
+      --surface: rgba(15, 23, 58, 0.78);
+      --surface-2: rgba(255, 255, 255, 0.08);
+      --border: rgba(165, 180, 252, 0.28);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #60a5fa;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 16px;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(59, 130, 246, 0.42), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.42), transparent 50%),
+        linear-gradient(135deg, #071430, #1d4ed8 48%, #4c1d95);
+      background-size: 160% 160%;
+      background-attachment: fixed;
+      animation: bgShift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 0%; filter: hue-rotate(0deg); }
+      50% { background-position: 60% 50%; filter: hue-rotate(24deg); }
+      100% { background-position: 100% 100%; filter: hue-rotate(46deg); }
+    }
+
+    .wrap { max-width: 1440px; margin: 0 auto; }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; }
+    .chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-primary { background: #2563eb; border-color: transparent; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .stat { padding: 18px 20px; }
+    .stat-label { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); }
+    .stat-num { font-size: 32px; font-weight: 800; margin: 6px 0 0; color: var(--accent); }
+
+    .matrices {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .matrix-box { padding: 16px 18px; }
+    .matrix-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .matrix-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .matrix-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .m-card {
+      background: rgba(6, 13, 34, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .m-card .k { font-size: 11px; color: var(--muted); }
+    .m-card .v { font-size: 22px; font-weight: 800; margin-top: 2px; color: #e0f2fe; }
+    .m-card.sort-card { border-color: rgba(192, 132, 252, 0.42); background: rgba(76, 29, 149, 0.22); }
+    .m-card.sort-card .v { color: #f3e8ff; }
+    .m-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .sorted-section {
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+    .pic-grid-wrap {
+      margin-top: 12px;
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+    }
+    .pic-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+    .pic-table th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #17133b;
+      color: #e9d5ff;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.35);
+      white-space: nowrap;
+    }
+    .pic-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      white-space: nowrap;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr 1.1fr 0.9fr 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .filters label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 13, 34, 0.72);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Sticky / Freeze header tabel */
+    .table-card {
+      padding: 0;
+      max-height: 68vh;
+      overflow: auto;
+      position: relative;
+    }
+    table.main-tbl {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 1240px;
+      font-size: 12.5px;
+    }
+    table.main-tbl thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 9px;
+      background: #0b1636;
+      border-bottom: 1px solid rgba(165, 180, 252, 0.45);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    table.main-tbl thead th:hover { color: #ffffff; }
+    table.main-tbl td {
+      padding: 10px 9px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      vertical-align: top;
+    }
+    table.main-tbl tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill.ok { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.4); }
+    .pill.proxy { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
+
+    .mini-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .status-msg { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+    .err-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 13px;
+    }
+
+    /* Modal Edit Kelengkapan Berkas */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0b1636;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      color: var(--text);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .close-x { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+    .modal-body { padding: 16px 18px; }
+    .mhs-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .mhs-box .lbl { font-size: 11px; color: var(--muted); }
+    .mhs-box .val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .sec-title { font-size: 12px; font-weight: 700; color: #93c5fd; margin: 12px 0 8px; }
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill.active { background: rgba(59, 130, 246, 0.32); border-color: #60a5fa; color: #eff6ff; }
+    .toggle-pill input { display: none; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    @media (max-width: 1100px) {
+      .filters { grid-template-columns: repeat(2, 1fr); }
+      .matrix-grid-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .stats, .matrices, .filters, .matrix-grid-3, .matrix-grid-6, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="errBanner" class="err-banner"></div>
+
+    <div class="glass topbar">
+      <div class="brand">
+        <h1>KATALOG IJAZAH NILJAH</h1>
+        <span class="chip" id="countChip">Memuat...</span>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="exportCsv()">Ekspor CSV</button>
+        <button class="btn" onclick="muatData()">↻ Refresh</button>
+      </div>
+    </div>
+
+    <!-- MATRIKS TOTAL (AKUMULASI SEMUA TAB / SEMUA PIC) -->
+    <div class="stats">
+      <div class="glass stat">
+        <div class="stat-label">Total Data (Semua PIC)</div>
+        <div class="stat-num" id="stTotal">0</div>
+      </div>
+      <div class="glass stat">
+        <div class="stat-label">Sudah Diambil (Semua PIC)</div>
+        <div class="stat-num" id="stSudah">0</div>
+      </div>
+      <div class="glass stat">
+        <div class="stat-label">Belum Diambil (-) (Semua PIC)</div>
+        <div class="stat-num" id="stBelum">0</div>
+      </div>
+    </div>
+
+    <div class="matrices">
+      <div class="glass matrix-box">
+        <div class="matrix-title">Matriks Jenis Dokumen (Total)</div>
+        <div class="matrix-grid-3">
+          <div class="m-card"><div class="k">Ijazah</div><div class="v" id="mIjazah">0</div></div>
+          <div class="m-card"><div class="k">Transkrip</div><div class="v" id="mTranskrip">0</div></div>
+          <div class="m-card"><div class="k">SKPI</div><div class="v" id="mSkpi">0</div></div>
+        </div>
+      </div>
+      <div class="glass matrix-box">
+        <div class="matrix-title">Belum Diambil per Jenjang (Total)</div>
+        <div class="matrix-grid-3">
+          <div class="m-card">
+            <div class="k">S1</div>
+            <div class="v" id="mS1Total">0</div>
+            <div class="sub" id="mS1Detail">Ijazah: 0 • Transkrip: 0</div>
+          </div>
+          <div class="m-card">
+            <div class="k">S2</div>
+            <div class="v" id="mS2Total">0</div>
+            <div class="sub" id="mS2Detail">Ijazah: 0 • Transkrip: 0</div>
+          </div>
+          <div class="m-card">
+            <div class="k">S3</div>
+            <div class="v" id="mS3Total">0</div>
+            <div class="sub" id="mS3Detail">Ijazah: 0 • Transkrip: 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER (PIC DI SAMPING JENJANG) -->
+    <div class="glass filters">
+      <div>
+        <label>Pencarian</label>
+        <input type="text" id="q" placeholder="Nama, NPM, Prodi, Map, Lokasi, PIC..." oninput="render()">
+      </div>
+      <div>
+        <label>Program Studi</label>
+        <select id="fProdi" onchange="render()"><option value="">Semua Prodi</option></select>
+      </div>
+      <div>
+        <label>Jenjang</label>
+        <select id="fJenjang" onchange="render()">
+          <option value="">Semua Jenjang</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="S3">S3</option>
+        </select>
+      </div>
+      <div>
+        <label>PIC</label>
+        <select id="fPic" onchange="render()"><option value="">Semua PIC</option></select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="fStatus" onchange="render()">
+          <option value="">Semua Status</option>
+          <option value="-">-</option>
+          <option value="Sudah Diambil">Sudah Diambil</option>
+          <option value="Pengambilan Diwakilkan">Pengambilan Diwakilkan</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MENU HITUNG KHUSUS HASIL SORTIR -->
+    <div class="glass sorted-section">
+      <div class="matrix-title">
+        <span>Matriks Khusus Hasil Sortir / Filter</span>
+        <span class="chip" id="sortScopeChip">Semua PIC</span>
+      </div>
+      <div class="matrix-grid-6">
+        <div class="m-card sort-card"><div class="k">Jumlah Sortir</div><div class="v" id="sTotal">0</div></div>
+        <div class="m-card sort-card"><div class="k">Sudah Diambil</div><div class="v" id="sSudah">0</div></div>
+        <div class="m-card sort-card"><div class="k">Belum Diambil</div><div class="v" id="sBelum">0</div></div>
+        <div class="m-card sort-card"><div class="k">Ijazah (V)</div><div class="v" id="sIjazah">0</div></div>
+        <div class="m-card sort-card"><div class="k">Transkrip (V)</div><div class="v" id="sTranskrip">0</div></div>
+        <div class="m-card sort-card"><div class="k">SKPI (V)</div><div class="v" id="sSkpi">0</div></div>
+      </div>
+
+      <div class="pic-grid-wrap">
+        <table class="pic-table">
+          <thead>
+            <tr>
+              <th>PIC / Orang</th>
+              <th>Total Sortir</th>
+              <th>Ijazah (V)</th>
+              <th>Transkrip (V)</th>
+              <th>SKPI (V)</th>
+              <th>Sudah Diambil</th>
+              <th>Belum Diambil (-)</th>
+            </tr>
+          </thead>
+          <tbody id="picTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABEL UTAMA (FREEZE HEADER) -->
+    <div class="glass table-card">
+      <div id="loading" class="status-msg">Memuat data dari semua tab Google Sheets...</div>
+      <table class="main-tbl" id="tbl" style="display:none;">
+        <thead>
+          <tr>
+            <th onclick="cycleSort('no')">NO</th>
+            <th onclick="cycleSort('no')">NPM</th>
+            <th onclick="cycleSort('nama')">NAMA</th>
+            <th>IJAZAH</th>
+            <th>TRANSKRIP</th>
+            <th>SKPI</th>
+            <th onclick="cycleSort('prodi')">PRODI</th>
+            <th onclick="cycleSort('prodi')">JENJANG</th>
+            <th>KETERANGAN</th>
+            <th onclick="cycleSort('diambil')">DIAMBIL PADA</th>
+            <th onclick="cycleSort('lokasi')">MAP</th>
+            <th onclick="cycleSort('lokasi')">LOKASI</th>
+            <th onclick="cycleSort('pic')">PIC</th>
+            <th>AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Edit Kelengkapan Berkas -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>Edit Kelengkapan Berkas</h3>
+        <button class="close-x" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mhs-box">
+          <div class="lbl">NPM &amp; Nama Mahasiswa</div>
+          <div class="val" id="mhsInfo">-</div>
+        </div>
+
+        <input type="hidden" id="editRow">
+        <input type="hidden" id="editSheet">
+
+        <div class="sec-title">Kelengkapan Dokumen</div>
+        <div class="toggle-row">
+          <label class="toggle-pill" id="pillIj"><input type="checkbox" id="chkIj" onchange="syncPills()"> Ijazah</label>
+          <label class="toggle-pill" id="pillTr"><input type="checkbox" id="chkTr" onchange="syncPills()"> Transkrip</label>
+          <label class="toggle-pill" id="pillSk"><input type="checkbox" id="chkSk" onchange="syncPills()"> SKPI</label>
+        </div>
+
+        <div class="sec-title">Status &amp; Pengambilan</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Status</label>
+            <select id="editStatus">
+              <option value="-">- (Belum Diambil)</option>
+              <option value="Sudah Diambil">Sudah Diambil</option>
+              <option value="Pengambilan Diwakilkan">Pengambilan Diwakilkan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Diambil Pada (MM/DD/YYYY)</label>
+            <input type="text" id="editTanggal" placeholder="Kosongkan jika -">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Jenjang</label>
+            <select id="editJenjang">
+              <option value="S1">S1</option>
+              <option value="S2">S2</option>
+              <option value="S3">S3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Map</label>
+            <input type="text" id="editMap" placeholder="Contoh: 2026">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Lokasi</label>
+            <input type="text" id="editLokasi" placeholder="Contoh: Laci 2233">
+          </div>
+          <div class="field">
+            <label>PIC</label>
+            <input type="text" id="editPic" placeholder="Nama penanggung jawab">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Keterangan</label>
+          <textarea id="editKet" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" id="btnSave" onclick="submitModal()">Simpan ke Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rowsData = [];
+    let filteredRows = [];
+    let currentSort = 'no_asc';
+
+    window.onload = muatData;
+
+    function showError(err) {
+      const b = document.getElementById('errBanner');
+      b.style.display = 'block';
+      b.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
+      document.getElementById('btnSave').disabled = false;
+      document.getElementById('btnSave').textContent = 'Simpan ke Sheet';
+    }
+
+    function clearError() {
+      const b = document.getElementById('errBanner');
+      b.style.display = 'none';
+      b.textContent = '';
+    }
+
+    function normPicKey(val) {
+      return String(val ?? '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function formatPicLabel(val) {
+      const s = String(val ?? '').trim().replace(/\s+/g, ' ');
+      if (!s) return '';
+      if (s === s.toUpperCase() && s.length <= 5) return s;
+      return s.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function cycleSort(col) {
+      const map = {
+        no: 'no_asc',
+        nama: 'nama_asc',
+        prodi: 'prodi_asc',
+        diambil: 'diambil_desc',
+        lokasi: 'lokasi_asc',
+        pic: 'pic_asc'
+      };
+      if (map[col]) {
+        currentSort = map[col];
+        render();
+      }
+    }
+
+    function muatData() {
+      clearError();
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('tbl').style.display = 'none';
+
+      google.script.run
+        .withFailureHandler(showError)
+        .withSuccessHandler(res => {
+          rowsData = (res && res.rows) ? res.rows : [];
+          isiFilter('fProdi', 'Semua Prodi', rowsData.map(r => r.prodi));
+          isiFilterPic(rowsData);
+          render();
+        })
+        .getAllSheetsData();
+    }
+
+    function isiFilter(id, label, list) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      const uniq = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+      sel.innerHTML = `<option value="">${label}</option>` + uniq.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (prev && uniq.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function isiFilterPic(data) {
+      const sel = document.getElementById('fPic');
+      const prevKey = normPicKey(sel.value);
+      const map = new Map();
+
+      data.forEach(r => {
+        const raw = String(r.pic || r.sourceSheet || '').trim();
+        const key = normPicKey(raw);
+        if (key && !map.has(key)) {
+          map.set(key, formatPicLabel(raw));
+        }
+      });
+
+      const entries = [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], 'id'));
+      sel.innerHTML =
+        `<option value="">Semua PIC</option>` +
+        entries.map(([key, label]) => `<option value="${esc(key)}">${esc(label)}</option>`).join('');
+
+      if (prevKey && map.has(prevKey)) {
+        sel.value = prevKey;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function isChecked(val) {
+      if (val === true) return true;
+      const s = String(val ?? '').trim().toUpperCase();
+      if (!s || s === '-' || s === '—' || s === '0' || s === 'FALSE' || s === 'TIDAK' || s === 'BELUM' || s === 'NO') {
+        return false;
+      }
+      return true;
+    }
+
+    function isSudahDiambil(r) {
+      const hasTanggal = Boolean(String(r.diambilPada || '').trim());
+      const st = String(r.status || '').trim();
+      const hasStatus = st !== '' && st !== '-';
+      return hasTanggal || hasStatus;
+    }
+
+    function computeTotalMatrices(data) {
+      let ijazah = 0, transkrip = 0, skpi = 0, sudah = 0;
+      const jenjang = {
+        S1: { ijazah: 0, transkrip: 0 },
+        S2: { ijazah: 0, transkrip: 0 },
+        S3: { ijazah: 0, transkrip: 0 }
+      };
+
+      data.forEach(r => {
+        const hasIj = isChecked(r.ijazah);
+        const hasTr = isChecked(r.transkrip);
+        const hasSk = isChecked(r.skpi);
+        if (hasIj) ijazah++;
+        if (hasTr) transkrip++;
+        if (hasSk) skpi++;
+
+        if (isSudahDiambil(r)) {
+          sudah++;
+        } else {
+          const j = (r.jenjang === 'S2' || r.jenjang === 'S3') ? r.jenjang : 'S1';
+          if (hasIj) jenjang[j].ijazah++;
+          if (hasTr) jenjang[j].transkrip++;
+        }
+      });
+
+      document.getElementById('stTotal').textContent = data.length;
+      document.getElementById('stSudah').textContent = sudah;
+      document.getElementById('stBelum').textContent = data.length - sudah;
+
+      document.getElementById('mIjazah').textContent = ijazah;
+      document.getElementById('mTranskrip').textContent = transkrip;
+      document.getElementById('mSkpi').textContent = skpi;
+
+      ['S1', 'S2', 'S3'].forEach(j => {
+        const tot = jenjang[j].ijazah + jenjang[j].transkrip;
+        document.getElementById(`m${j}Total`).textContent = tot;
+        document.getElementById(`m${j}Detail`).textContent = `Ijazah: ${jenjang[j].ijazah} • Transkrip: ${jenjang[j].transkrip}`;
+      });
+    }
+
+    function computeSortedMatrices(data) {
+      let sudah = 0, ijazah = 0, transkrip = 0, skpi = 0;
+      const byPic = {};
+
+      data.forEach(r => {
+        const hasIj = isChecked(r.ijazah);
+        const hasTr = isChecked(r.transkrip);
+        const hasSk = isChecked(r.skpi);
+        const isDone = isSudahDiambil(r);
+
+        if (hasIj) ijazah++;
+        if (hasTr) transkrip++;
+        if (hasSk) skpi++;
+        if (isDone) sudah++;
+
+        const rawPic = String(r.pic || r.sourceSheet || '').trim();
+        const picKey = normPicKey(rawPic) || '__empty__';
+        const picLabel = formatPicLabel(rawPic) || '(Belum ada PIC)';
+        if (!byPic[picKey]) {
+          byPic[picKey] = { pic: picLabel, total: 0, ijazah: 0, transkrip: 0, skpi: 0, sudah: 0, belum: 0 };
+        }
+        byPic[picKey].total++;
+        if (hasIj) byPic[picKey].ijazah++;
+        if (hasTr) byPic[picKey].transkrip++;
+        if (hasSk) byPic[picKey].skpi++;
+        if (isDone) byPic[picKey].sudah++;
+        else byPic[picKey].belum++;
+      });
+
+      document.getElementById('sTotal').textContent = data.length;
+      document.getElementById('sSudah').textContent = sudah;
+      document.getElementById('sBelum').textContent = data.length - sudah;
+      document.getElementById('sIjazah').textContent = ijazah;
+      document.getElementById('sTranskrip').textContent = transkrip;
+      document.getElementById('sSkpi').textContent = skpi;
+
+      const picList = Object.values(byPic).sort((a, b) => b.total - a.total || a.pic.localeCompare(b.pic, 'id'));
+      const picTbody = document.getElementById('picTbody');
+      if (!picList.length) {
+        picTbody.innerHTML = '<tr><td colspan="7" class="status-msg">Tidak ada data pada hasil sortir.</td></tr>';
+      } else {
+        picTbody.innerHTML = picList.map(p => `
+          <tr>
+            <td><strong>${esc(p.pic)}</strong></td>
+            <td>${p.total}</td>
+            <td>${p.ijazah}</td>
+            <td>${p.transkrip}</td>
+            <td>${p.skpi}</td>
+            <td>${p.sudah}</td>
+            <td>${p.belum}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function sortRows(data, mode) {
+      const copy = data.slice();
+      copy.sort((a, b) => {
+        if (mode === 'no_asc') {
+          const na = parseFloat(a.no) || a.rowNumber;
+          const nb = parseFloat(b.no) || b.rowNumber;
+          return na - nb;
+        }
+        if (mode === 'nama_asc') return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'prodi_asc') return String(a.prodi || '').localeCompare(String(b.prodi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'pic_asc') return String(a.pic || '').localeCompare(String(b.pic || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'lokasi_asc') return String(a.lokasi || '').localeCompare(String(b.lokasi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'diambil_desc') {
+          const ta = Date.parse(a.diambilPada || '') || 0;
+          const tb = Date.parse(b.diambilPada || '') || 0;
+          return tb - ta;
+        }
+        return 0;
+      });
+      return copy;
+    }
+
+    function render() {
+      computeTotalMatrices(rowsData);
+
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      const prodi = document.getElementById('fProdi').value;
+      const jenjang = document.getElementById('fJenjang').value;
+      const picSelect = document.getElementById('fPic');
+      const picKey = picSelect.value;
+      const picLabel = picSelect.selectedIndex > 0 ? picSelect.options[picSelect.selectedIndex].text : '';
+      const st = document.getElementById('fStatus').value;
+
+      const matched = rowsData.filter(r => {
+        const sudah = isSudahDiambil(r);
+        const rSt = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+        const rPicKey = normPicKey(r.pic || r.sourceSheet);
+        const hitQ = !q || [r.no, r.npm, r.nama, r.prodi, r.jenjang, r.keterangan, r.map, r.lokasi, rPicKey, rSt, r.diambilPada]
+          .some(v => String(v || '').toLowerCase().includes(q));
+        const hitProdi = !prodi || r.prodi === prodi;
+        const hitJenjang = !jenjang || r.jenjang === jenjang;
+        const hitPic = !picKey || rPicKey === picKey;
+        const hitSt = !st || rSt === st;
+        return hitQ && hitProdi && hitJenjang && hitPic && hitSt;
+      });
+
+      filteredRows = sortRows(matched, currentSort);
+
+      const scopeParts = [];
+      if (prodi) scopeParts.push(prodi);
+      if (jenjang) scopeParts.push(jenjang);
+      if (picLabel) scopeParts.push('PIC: ' + picLabel);
+      if (st) scopeParts.push('Status: ' + st);
+      if (q) scopeParts.push('Cari: "' + q + '"');
+      document.getElementById('sortScopeChip').textContent = scopeParts.length ? scopeParts.join(' • ') : 'Semua PIC';
+
+      computeSortedMatrices(filteredRows);
+      document.getElementById('countChip').textContent = `${filteredRows.length} / ${rowsData.length} data`;
+
+      const tbody = document.getElementById('tbody');
+      if (!filteredRows.length) {
+        tbody.innerHTML = '<tr><td colspan="14" class="status-msg">Data tidak ditemukan.</td></tr>';
+      } else {
+        tbody.innerHTML = filteredRows.map(r => {
+          const sudah = isSudahDiambil(r);
+          const stText = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+          let stBadge = '';
+          if (stText === 'Sudah Diambil') stBadge = `<span class="pill ok">Diambil</span>`;
+          else if (stText === 'Pengambilan Diwakilkan') stBadge = `<span class="pill proxy">Diwakilkan</span>`;
+
+          const picDisplay = formatPicLabel(r.pic || r.sourceSheet) || '-';
+
+          return `
+            <tr>
+              <td>${esc(r.no)}</td>
+              <td>${esc(r.npm)}</td>
+              <td><strong>${esc(r.nama)}</strong></td>
+              <td>${esc(r.ijazah || '-')}</td>
+              <td>${esc(r.transkrip || '-')}</td>
+              <td>${esc(r.skpi || '-')}</td>
+              <td>${esc(r.prodi || '-')}</td>
+              <td>${esc(r.jenjang || '-')}</td>
+              <td>${esc(r.keterangan || '-')}</td>
+              <td>${esc(r.diambilPada || '-')}</td>
+              <td>${esc(r.map || '-')}</td>
+              <td>${r.lokasi ? `<span class="pill">${esc(r.lokasi)}</span>` : '-'}</td>
+              <td>${esc(picDisplay)}</td>
+              <td>
+                <button class="mini-btn" onclick="openModal('${jsEsc(r.sourceSheet)}', ${r.rowNumber})">Edit</button>
+                ${stBadge ? `<div style="margin-top:4px;">${stBadge}</div>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('tbl').style.display = 'table';
+    }
+
+    function syncPills() {
+      document.getElementById('pillIj').classList.toggle('active', document.getElementById('chkIj').checked);
+      document.getElementById('pillTr').classList.toggle('active', document.getElementById('chkTr').checked);
+      document.getElementById('pillSk').classList.toggle('active', document.getElementById('chkSk').checked);
+    }
+
+    function openModal(sourceSheet, rowNumber) {
+      clearError();
+      const r = rowsData.find(x => x.sourceSheet === sourceSheet && x.rowNumber === rowNumber);
+      if (!r) return;
+
+      document.getElementById('mhsInfo').textContent = `[${r.prodi || '-'}] ${r.npm} - ${r.nama}`;
+      document.getElementById('editRow').value = r.rowNumber;
+      document.getElementById('editSheet').value = r.sourceSheet || '';
+      document.getElementById('chkIj').checked = isChecked(r.ijazah);
+      document.getElementById('chkTr').checked = isChecked(r.transkrip);
+      document.getElementById('chkSk').checked = isChecked(r.skpi);
+      syncPills();
+
+      const sudah = isSudahDiambil(r);
+      document.getElementById('editStatus').value = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+      document.getElementById('editTanggal').value = r.diambilPada || '';
+      document.getElementById('editJenjang').value = (r.jenjang === 'S2' || r.jenjang === 'S3') ? r.jenjang : 'S1';
+      document.getElementById('editMap').value = r.map || '';
+      document.getElementById('editLokasi').value = r.lokasi || '';
+      document.getElementById('editPic').value = formatPicLabel(r.pic || r.sourceSheet);
+      document.getElementById('editKet').value = r.keterangan || '';
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function submitModal() {
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        sheetName: document.getElementById('editSheet').value,
+        rowNumber: Number(document.getElementById('editRow').value),
+        ijazah: document.getElementById('chkIj').checked,
+        transkrip: document.getElementById('chkTr').checked,
+        skpi: document.getElementById('chkSk').checked,
+        status: document.getElementById('editStatus').value,
+        diambilPada: document.getElementById('editTanggal').value.trim(),
+        jenjang: document.getElementById('editJenjang').value,
+        map: document.getElementById('editMap').value.trim(),
+        lokasi: document.getElementById('editLokasi').value.trim(),
+        pic: document.getElementById('editPic').value.trim(),
+        keterangan: document.getElementById('editKet').value.trim()
+      };
+
+      google.script.run
+        .withFailureHandler(showError)
+        .withSuccessHandler(() => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan ke Sheet';
+          closeModal();
+          muatData();
+        })
+        .saveRowUpdate(payload);
+    }
+
+    function exportCsv() {
+      const headers = ['TAB_SHEET','NO','NPM','NAMA','IJAZAH','TRANSKRIP','SKPI','PRODI','JENJANG','KETERANGAN','DIAMBIL_PADA','MAP','LOKASI','PIC','STATUS'];
+      const lines = [headers.join(',')];
+      filteredRows.forEach(r => {
+        const sudah = isSudahDiambil(r);
+        const st = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+        const vals = [r.sourceSheet,r.no,r.npm,r.nama,r.ijazah,r.transkrip,r.skpi,r.prodi,r.jenjang,r.keterangan,r.diambilPada,r.map,r.lokasi,formatPicLabel(r.pic || r.sourceSheet),st]
+          .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'katalog-niljah-semua-pic.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function jsEsc(s) {
+      return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
