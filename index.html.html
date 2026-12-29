@@ -47,7 +47,6 @@
       box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
     }
 
-    /* Layar Login PIN */
     .login-overlay {
       position: fixed;
       inset: 0;
@@ -76,6 +75,7 @@
       border: 1px solid rgba(248, 113, 113, 0.45);
       border-radius: 10px;
       padding: 8px 10px;
+      word-break: break-word;
     }
 
     .topbar {
@@ -354,13 +354,12 @@
   </style>
 </head>
 <body>
-  <!-- Layar Login PIN -->
   <div class="login-overlay" id="loginOverlay">
     <div class="glass login-card">
       <h2>KATALOG IJAZAH NILJAH</h2>
       <p>Masukkan PIN akses tim untuk membuka data.</p>
       <input type="password" id="pinInput" placeholder="Masukkan PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()">
-      <button class="btn btn-primary" style="width:100%;margin-top:12px;padding:10px;" id="btnLogin" onclick="submitLogin()">Masuk</button>
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:10px;" id="btnLogin" onclick="submitLogin()">Masuk</button>
       <div class="login-err" id="loginErr"></div>
     </div>
   </div>
@@ -374,9 +373,9 @@
         <span class="chip" id="countChip">Memuat...</span>
       </div>
       <div class="actions">
-        <button class="btn" onclick="exportCsv()">Ekspor CSV</button>
-        <button class="btn" onclick="muatData()">↻ Refresh</button>
-        <button class="btn" onclick="logout()">Keluar</button>
+        <button type="button" class="btn" onclick="exportCsv()">Ekspor CSV</button>
+        <button type="button" class="btn" onclick="muatData(false)">↻ Refresh</button>
+        <button type="button" class="btn" onclick="logout()">Keluar</button>
       </div>
     </div>
 
@@ -517,12 +516,11 @@
     </div>
   </div>
 
-  <!-- Modal Edit Kelengkapan Berkas -->
   <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal-panel">
       <div class="modal-head">
         <h3>Edit Kelengkapan Berkas</h3>
-        <button class="close-x" onclick="closeModal()">&times;</button>
+        <button type="button" class="close-x" onclick="closeModal()">&times;</button>
       </div>
       <div class="modal-body">
         <div class="mhs-box">
@@ -588,8 +586,8 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button class="btn" onclick="closeModal()">Batal</button>
-        <button class="btn btn-primary" id="btnSave" onclick="submitModal()">Simpan ke Sheet</button>
+        <button type="button" class="btn" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSave" onclick="submitModal()">Simpan ke Sheet</button>
       </div>
     </div>
   </div>
@@ -603,19 +601,31 @@
     let filteredRows = [];
     let currentSort = 'no_asc';
 
-    window.onload = function() {
+    window.addEventListener('DOMContentLoaded', () => {
       if (sessionPin) {
         muatData(true);
       } else {
         document.getElementById('loginOverlay').style.display = 'flex';
         document.getElementById('appWrap').style.display = 'none';
       }
-    };
+    });
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons GAS bukan JSON (cek Who has access: Anyone & URL /exec).');
+      }
+    }
 
     async function apiGetAll(pin) {
-      const url = `${API_URL}?action=all&pin=${encodeURIComponent(pin)}`;
-      const res = await fetch(url);
-      const json = await res.json();
+      if (!API_URL || API_URL.includes('ISI_DEPLOYMENT_ID_KAMU')) {
+        throw new Error('API_URL di index.html belum diisi.');
+      }
+      const url = `${API_URL}?action=all&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const json = await parseJsonSafe(res);
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
       return json;
     }
@@ -623,10 +633,11 @@
     async function apiSaveRow(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'save', pin: sessionPin, payload })
       });
-      const json = await res.json();
+      const json = await parseJsonSafe(res);
       if (!json.ok) throw new Error(json.error || 'Gagal menyimpan data.');
       return json;
     }
@@ -673,4 +684,354 @@
     }
 
     function formatPicLabel(val) {
-      const s = String(val ?? '').trim().replace(/\s+/g,
+      const s = String(val ?? '').trim().replace(/\s+/g, ' ');
+      if (!s) return '';
+      if (s === s.toUpperCase() && s.length <= 5) return s;
+      return s.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function cycleSort(col) {
+      const map = { no: 'no_asc', nama: 'nama_asc', prodi: 'prodi_asc', diambil: 'diambil_desc', lokasi: 'lokasi_asc', pic: 'pic_asc' };
+      if (map[col]) {
+        currentSort = map[col];
+        render();
+      }
+    }
+
+    async function muatData(fromLogin) {
+      clearError();
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('tbl').style.display = 'none';
+
+      try {
+        const res = await apiGetAll(sessionPin);
+        sessionStorage.setItem('niljah_pin', sessionPin);
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('appWrap').style.display = 'block';
+        document.getElementById('btnLogin').disabled = false;
+        document.getElementById('btnLogin').textContent = 'Masuk';
+
+        rowsData = res.rows || [];
+        isiFilter('fProdi', 'Semua Prodi', rowsData.map(r => r.prodi));
+        isiFilterPic(rowsData);
+        render();
+      } catch (err) {
+        document.getElementById('btnLogin').disabled = false;
+        document.getElementById('btnLogin').textContent = 'Masuk';
+        if (fromLogin) {
+          sessionPin = '';
+          sessionStorage.removeItem('niljah_pin');
+          document.getElementById('loginOverlay').style.display = 'flex';
+          document.getElementById('appWrap').style.display = 'none';
+          const errBox = document.getElementById('loginErr');
+          errBox.style.display = 'block';
+          errBox.textContent = err.message || 'Gagal login.';
+        } else {
+          showError(err);
+        }
+      }
+    }
+
+    function isiFilter(id, label, list) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      const uniq = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+      sel.innerHTML = `<option value="">${label}</option>` + uniq.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      sel.value = (prev && uniq.includes(prev)) ? prev : '';
+    }
+
+    function isiFilterPic(data) {
+      const sel = document.getElementById('fPic');
+      const prevKey = normPicKey(sel.value);
+      const map = new Map();
+
+      data.forEach(r => {
+        const raw = String(r.pic || r.sourceSheet || '').trim();
+        const key = normPicKey(raw);
+        if (key && !map.has(key)) {
+          map.set(key, formatPicLabel(raw));
+        }
+      });
+
+      const entries = [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], 'id'));
+      sel.innerHTML = `<option value="">Semua PIC</option>` + entries.map(([key, label]) => `<option value="${esc(key)}">${esc(label)}</option>`).join('');
+      sel.value = (prevKey && map.has(prevKey)) ? prevKey : '';
+    }
+
+    function isChecked(val) {
+      if (val === true) return true;
+      const s = String(val ?? '').trim().toUpperCase();
+      return !(!s || s === '-' || s === '—' || s === '0' || s === 'FALSE' || s === 'TIDAK' || s === 'BELUM' || s === 'NO');
+    }
+
+    function isSudahDiambil(r) {
+      const hasTanggal = Boolean(String(r.diambilPada || '').trim());
+      const st = String(r.status || '').trim();
+      return hasTanggal || (st !== '' && st !== '-');
+    }
+
+    function computeTotalMatrices(data) {
+      let ijazah = 0, transkrip = 0, skpi = 0, sudah = 0;
+      const jenjang = { S1: { ijazah: 0, transkrip: 0 }, S2: { ijazah: 0, transkrip: 0 }, S3: { ijazah: 0, transkrip: 0 } };
+
+      data.forEach(r => {
+        const hasIj = isChecked(r.ijazah);
+        const hasTr = isChecked(r.transkrip);
+        const hasSk = isChecked(r.skpi);
+        if (hasIj) ijazah++;
+        if (hasTr) transkrip++;
+        if (hasSk) skpi++;
+
+        if (isSudahDiambil(r)) {
+          sudah++;
+        } else {
+          const j = (r.jenjang === 'S2' || r.jenjang === 'S3') ? r.jenjang : 'S1';
+          if (hasIj) jenjang[j].ijazah++;
+          if (hasTr) jenjang[j].transkrip++;
+        }
+      });
+
+      document.getElementById('stTotal').textContent = data.length;
+      document.getElementById('stSudah').textContent = sudah;
+      document.getElementById('stBelum').textContent = data.length - sudah;
+      document.getElementById('mIjazah').textContent = ijazah;
+      document.getElementById('mTranskrip').textContent = transkrip;
+      document.getElementById('mSkpi').textContent = skpi;
+
+      ['S1', 'S2', 'S3'].forEach(j => {
+        document.getElementById(`m${j}Total`).textContent = jenjang[j].ijazah + jenjang[j].transkrip;
+        document.getElementById(`m${j}Detail`).textContent = `Ijazah: ${jenjang[j].ijazah} • Transkrip: ${jenjang[j].transkrip}`;
+      });
+    }
+
+    function computeSortedMatrices(data) {
+      let sudah = 0, ijazah = 0, transkrip = 0, skpi = 0;
+      const byPic = {};
+
+      data.forEach(r => {
+        const hasIj = isChecked(r.ijazah);
+        const hasTr = isChecked(r.transkrip);
+        const hasSk = isChecked(r.skpi);
+        const isDone = isSudahDiambil(r);
+
+        if (hasIj) ijazah++;
+        if (hasTr) transkrip++;
+        if (hasSk) skpi++;
+        if (isDone) sudah++;
+
+        const rawPic = String(r.pic || r.sourceSheet || '').trim();
+        const picKey = normPicKey(rawPic) || '__empty__';
+        const picLabel = formatPicLabel(rawPic) || '(Belum ada PIC)';
+        if (!byPic[picKey]) {
+          byPic[picKey] = { pic: picLabel, total: 0, ijazah: 0, transkrip: 0, skpi: 0, sudah: 0, belum: 0 };
+        }
+        byPic[picKey].total++;
+        if (hasIj) byPic[picKey].ijazah++;
+        if (hasTr) byPic[picKey].transkrip++;
+        if (hasSk) byPic[picKey].skpi++;
+        if (isDone) byPic[picKey].sudah++;
+        else byPic[picKey].belum++;
+      });
+
+      document.getElementById('sTotal').textContent = data.length;
+      document.getElementById('sSudah').textContent = sudah;
+      document.getElementById('sBelum').textContent = data.length - sudah;
+      document.getElementById('sIjazah').textContent = ijazah;
+      document.getElementById('sTranskrip').textContent = transkrip;
+      document.getElementById('sSkpi').textContent = skpi;
+
+      const picList = Object.values(byPic).sort((a, b) => b.total - a.total || a.pic.localeCompare(b.pic, 'id'));
+      const picTbody = document.getElementById('picTbody');
+      picTbody.innerHTML = !picList.length
+        ? '<tr><td colspan="7" class="status-msg">Tidak ada data pada hasil sortir.</td></tr>'
+        : picList.map(p => `
+            <tr>
+              <td><strong>${esc(p.pic)}</strong></td>
+              <td>${p.total}</td>
+              <td>${p.ijazah}</td>
+              <td>${p.transkrip}</td>
+              <td>${p.skpi}</td>
+              <td>${p.sudah}</td>
+              <td>${p.belum}</td>
+            </tr>`).join('');
+    }
+
+    function sortRows(data, mode) {
+      const copy = data.slice();
+      copy.sort((a, b) => {
+        if (mode === 'no_asc') return (parseFloat(a.no) || a.rowNumber) - (parseFloat(b.no) || b.rowNumber);
+        if (mode === 'nama_asc') return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'prodi_asc') return String(a.prodi || '').localeCompare(String(b.prodi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'pic_asc') return String(a.pic || '').localeCompare(String(b.pic || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'lokasi_asc') return String(a.lokasi || '').localeCompare(String(b.lokasi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'diambil_desc') return (Date.parse(b.diambilPada || '') || 0) - (Date.parse(a.diambilPada || '') || 0);
+        return 0;
+      });
+      return copy;
+    }
+
+    function render() {
+      computeTotalMatrices(rowsData);
+
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      const prodi = document.getElementById('fProdi').value;
+      const jenjang = document.getElementById('fJenjang').value;
+      const picSelect = document.getElementById('fPic');
+      const picKey = picSelect.value;
+      const picLabel = picSelect.selectedIndex > 0 ? picSelect.options[picSelect.selectedIndex].text : '';
+      const st = document.getElementById('fStatus').value;
+
+      const matched = rowsData.filter(r => {
+        const sudah = isSudahDiambil(r);
+        const rSt = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+        const rPicKey = normPicKey(r.pic || r.sourceSheet);
+        const hitQ = !q || [r.no, r.npm, r.nama, r.prodi, r.jenjang, r.keterangan, r.map, r.lokasi, rPicKey, rSt, r.diambilPada]
+          .some(v => String(v || '').toLowerCase().includes(q));
+        return hitQ && (!prodi || r.prodi === prodi) && (!jenjang || r.jenjang === jenjang) && (!picKey || rPicKey === picKey) && (!st || rSt === st);
+      });
+
+      filteredRows = sortRows(matched, currentSort);
+
+      const scopeParts = [];
+      if (prodi) scopeParts.push(prodi);
+      if (jenjang) scopeParts.push(jenjang);
+      if (picLabel) scopeParts.push('PIC: ' + picLabel);
+      if (st) scopeParts.push('Status: ' + st);
+      if (q) scopeParts.push('Cari: "' + q + '"');
+      document.getElementById('sortScopeChip').textContent = scopeParts.length ? scopeParts.join(' • ') : 'Semua PIC';
+
+      computeSortedMatrices(filteredRows);
+      document.getElementById('countChip').textContent = `${filteredRows.length} / ${rowsData.length} data`;
+
+      const tbody = document.getElementById('tbody');
+      if (!filteredRows.length) {
+        tbody.innerHTML = '<tr><td colspan="14" class="status-msg">Data tidak ditemukan.</td></tr>';
+      } else {
+        tbody.innerHTML = filteredRows.map(r => {
+          const sudah = isSudahDiambil(r);
+          const stText = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+          let stBadge = '';
+          if (stText === 'Sudah Diambil') stBadge = `<span class="pill ok">Diambil</span>`;
+          else if (stText === 'Pengambilan Diwakilkan') stBadge = `<span class="pill proxy">Diwakilkan</span>`;
+
+          return `
+            <tr>
+              <td>${esc(r.no)}</td>
+              <td>${esc(r.npm)}</td>
+              <td><strong>${esc(r.nama)}</strong></td>
+              <td>${esc(r.ijazah || '-')}</td>
+              <td>${esc(r.transkrip || '-')}</td>
+              <td>${esc(r.skpi || '-')}</td>
+              <td>${esc(r.prodi || '-')}</td>
+              <td>${esc(r.jenjang || '-')}</td>
+              <td>${esc(r.keterangan || '-')}</td>
+              <td>${esc(r.diambilPada || '-')}</td>
+              <td>${esc(r.map || '-')}</td>
+              <td>${r.lokasi ? `<span class="pill">${esc(r.lokasi)}</span>` : '-'}</td>
+              <td>${esc(formatPicLabel(r.pic || r.sourceSheet) || '-')}</td>
+              <td>
+                <button type="button" class="mini-btn" onclick="openModal('${jsEsc(r.sourceSheet)}', ${r.rowNumber})">Edit</button>
+                ${stBadge ? `<div style="margin-top:4px;">${stBadge}</div>` : ''}
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('tbl').style.display = 'table';
+    }
+
+    function syncPills() {
+      document.getElementById('pillIj').classList.toggle('active', document.getElementById('chkIj').checked);
+      document.getElementById('pillTr').classList.toggle('active', document.getElementById('chkTr').checked);
+      document.getElementById('pillSk').classList.toggle('active', document.getElementById('chkSk').checked);
+    }
+
+    function openModal(sourceSheet, rowNumber) {
+      clearError();
+      const r = rowsData.find(x => x.sourceSheet === sourceSheet && x.rowNumber === rowNumber);
+      if (!r) return;
+
+      document.getElementById('mhsInfo').textContent = `[${r.prodi || '-'}] ${r.npm} - ${r.nama}`;
+      document.getElementById('editRow').value = r.rowNumber;
+      document.getElementById('editSheet').value = r.sourceSheet || '';
+      document.getElementById('chkIj').checked = isChecked(r.ijazah);
+      document.getElementById('chkTr').checked = isChecked(r.transkrip);
+      document.getElementById('chkSk').checked = isChecked(r.skpi);
+      syncPills();
+
+      const sudah = isSudahDiambil(r);
+      document.getElementById('editStatus').value = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+      document.getElementById('editTanggal').value = r.diambilPada || '';
+      document.getElementById('editJenjang').value = (r.jenjang === 'S2' || r.jenjang === 'S3') ? r.jenjang : 'S1';
+      document.getElementById('editMap').value = r.map || '';
+      document.getElementById('editLokasi').value = r.lokasi || '';
+      document.getElementById('editPic').value = formatPicLabel(r.pic || r.sourceSheet);
+      document.getElementById('editKet').value = r.keterangan || '';
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    async function submitModal() {
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        sheetName: document.getElementById('editSheet').value,
+        rowNumber: Number(document.getElementById('editRow').value),
+        ijazah: document.getElementById('chkIj').checked,
+        transkrip: document.getElementById('chkTr').checked,
+        skpi: document.getElementById('chkSk').checked,
+        status: document.getElementById('editStatus').value,
+        diambilPada: document.getElementById('editTanggal').value.trim(),
+        jenjang: document.getElementById('editJenjang').value,
+        map: document.getElementById('editMap').value.trim(),
+        lokasi: document.getElementById('editLokasi').value.trim(),
+        pic: document.getElementById('editPic').value.trim(),
+        keterangan: document.getElementById('editKet').value.trim()
+      };
+
+      try {
+        await apiSaveRow(payload);
+        btn.disabled = false;
+        btn.textContent = 'Simpan ke Sheet';
+        closeModal();
+        muatData(false);
+      } catch (err) {
+        showError(err);
+      }
+    }
+
+    function exportCsv() {
+      const headers = ['TAB_SHEET','NO','NPM','NAMA','IJAZAH','TRANSKRIP','SKPI','PRODI','JENJANG','KETERANGAN','DIAMBIL_PADA','MAP','LOKASI','PIC','STATUS'];
+      const lines = [headers.join(',')];
+      filteredRows.forEach(r => {
+        const sudah = isSudahDiambil(r);
+        const st = sudah ? ((r.status && r.status !== '-') ? r.status : 'Sudah Diambil') : '-';
+        const vals = [r.sourceSheet,r.no,r.npm,r.nama,r.ijazah,r.transkrip,r.skpi,r.prodi,r.jenjang,r.keterangan,r.diambilPada,r.map,r.lokasi,formatPicLabel(r.pic || r.sourceSheet),st]
+          .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'katalog-niljah-semua-pic.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function jsEsc(s) {
+      return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
