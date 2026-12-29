@@ -1,17 +1,65 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="sunset">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Ijazah NILJAH Di Brankas Kabinet</title>
+  <title>Katalog NILJAH di Brankas kabinet</title>
   <style>
-    :root {
-      --surface: rgba(15, 23, 58, 0.78);
-      --surface-2: rgba(255, 255, 255, 0.08);
-      --border: rgba(165, 180, 252, 0.28);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #60a5fa;
+    :root,
+    :root[data-theme="sunset"] {
+      --surface: rgba(34, 15, 29, 0.80);
+      --surface-2: rgba(255, 255, 255, 0.09);
+      --border: rgba(251, 146, 60, 0.34);
+      --text: #fff7ed;
+      --muted: #fed7aa;
+      --accent: #fb923c;
+      --primary: #ea580c;
+      --primary-hover: #f97316;
+      --card-bg: rgba(20, 8, 18, 0.52);
+      --sort-border: rgba(244, 114, 182, 0.45);
+      --sort-bg: rgba(136, 19, 55, 0.26);
+      --sort-val: #fce7f3;
+      --sticky-bg: #261020;
+      --sticky-border: rgba(251, 146, 60, 0.48);
+      --pic-head-bg: #3b132b;
+      --pic-head-text: #fbcfe8;
+      --modal-bg: #210d1b;
+      --modal-border: rgba(253, 186, 116, 0.38);
+      --sec-title: #fdba74;
+      --pill-active-bg: rgba(234, 88, 12, 0.35);
+      --pill-active-border: #fb923c;
+      --bg-css:
+        radial-gradient(circle at 15% 12%, rgba(251, 146, 60, 0.45), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(236, 72, 153, 0.40), transparent 50%),
+        linear-gradient(135deg, #1b0a18, #9a3412 48%, #831843);
+    }
+
+    :root[data-theme="green"] {
+      --surface: rgba(9, 33, 27, 0.82);
+      --surface-2: rgba(255, 255, 255, 0.09);
+      --border: rgba(74, 222, 128, 0.32);
+      --text: #f0fdf4;
+      --muted: #bbf7d0;
+      --accent: #4ade80;
+      --primary: #16a34a;
+      --primary-hover: #22c55e;
+      --card-bg: rgba(4, 20, 16, 0.54);
+      --sort-border: rgba(52, 211, 153, 0.45);
+      --sort-bg: rgba(6, 95, 70, 0.30);
+      --sort-val: #d1fae5;
+      --sticky-bg: #08241d;
+      --sticky-border: rgba(74, 222, 128, 0.46);
+      --pic-head-bg: #0c362b;
+      --pic-head-text: #a7f3d0;
+      --modal-bg: #08221b;
+      --modal-border: rgba(134, 239, 172, 0.36);
+      --sec-title: #86efac;
+      --pill-active-bg: rgba(22, 163, 74, 0.36);
+      --pill-active-border: #4ade80;
+      --bg-css:
+        radial-gradient(circle at 15% 12%, rgba(52, 211, 153, 0.38), transparent 46%),
+        radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.36), transparent 50%),
+        linear-gradient(135deg, #051813, #065f46 48%, #14532d);
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -21,10 +69,7 @@
       min-height: 100vh;
       color: var(--text);
       padding: 16px;
-      background:
-        radial-gradient(circle at 15% 12%, rgba(59, 130, 246, 0.42), transparent 46%),
-        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.42), transparent 50%),
-        linear-gradient(135deg, #071430, #1d4ed8 48%, #4c1d95);
+      background: var(--bg-css);
       background-size: 160% 160%;
       background-attachment: fixed;
       animation: bgShift 14s ease-in-out infinite alternate;
@@ -32,8 +77,8 @@
 
     @keyframes bgShift {
       0% { background-position: 0% 0%; filter: hue-rotate(0deg); }
-      50% { background-position: 60% 50%; filter: hue-rotate(24deg); }
-      100% { background-position: 100% 100%; filter: hue-rotate(46deg); }
+      50% { background-position: 60% 50%; filter: hue-rotate(14deg); }
+      100% { background-position: 100% 100%; filter: hue-rotate(24deg); }
     }
 
     .wrap { max-width: 1440px; margin: 0 auto; }
@@ -55,16 +100,16 @@
       justify-content: center;
       padding: 20px;
       z-index: 2000;
-      background: rgba(7, 20, 48, 0.72);
+      background: rgba(8, 10, 18, 0.74);
       backdrop-filter: blur(12px);
     }
     .login-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       padding: 26px 24px;
       text-align: center;
     }
-    .login-card h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: 0.4px; }
+    .login-card h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.3px; }
     .login-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
     .login-err {
       display: none;
@@ -88,7 +133,7 @@
       margin-bottom: 14px;
     }
     .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.3px; }
     .chip {
       font-size: 12px;
       padding: 5px 10px;
@@ -109,7 +154,29 @@
       cursor: pointer;
     }
     .btn:hover { background: rgba(255, 255, 255, 0.16); }
-    .btn-primary { background: #2563eb; border-color: transparent; }
+    .btn-primary { background: var(--primary); border-color: transparent; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .theme-switch {
+      display: inline-flex;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+    .theme-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
 
     .stats {
       display: grid;
@@ -143,42 +210,42 @@
     .matrix-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .matrix-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
     .m-card {
-      background: rgba(6, 13, 34, 0.45);
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
     }
     .m-card .k { font-size: 11px; color: var(--muted); }
-    .m-card .v { font-size: 22px; font-weight: 800; margin-top: 2px; color: #e0f2fe; }
-    .m-card.sort-card { border-color: rgba(192, 132, 252, 0.42); background: rgba(76, 29, 149, 0.22); }
-    .m-card.sort-card .v { color: #f3e8ff; }
+    .m-card .v { font-size: 22px; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .m-card.sort-card { border-color: var(--sort-border); background: var(--sort-bg); }
+    .m-card.sort-card .v { color: var(--sort-val); }
     .m-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .sorted-section {
       padding: 16px 18px;
       margin-bottom: 14px;
-      border-color: rgba(192, 132, 252, 0.45);
+      border-color: var(--sort-border);
     }
-    .pic-grid-wrap {
+    .loc-grid-wrap {
       margin-top: 12px;
       max-height: 240px;
       overflow: auto;
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px;
     }
-    .pic-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
-    .pic-table th {
+    .loc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+    .loc-table th {
       position: sticky;
       top: 0;
       z-index: 5;
-      background: #17133b;
-      color: #e9d5ff;
+      background: var(--pic-head-bg);
+      color: var(--pic-head-text);
       text-align: left;
       padding: 9px 10px;
-      border-bottom: 1px solid rgba(192, 132, 252, 0.35);
+      border-bottom: 1px solid var(--sort-border);
       white-space: nowrap;
     }
-    .pic-table td {
+    .loc-table td {
       padding: 8px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       white-space: nowrap;
@@ -186,7 +253,7 @@
 
     .filters {
       display: grid;
-      grid-template-columns: 1.5fr 1.1fr 0.9fr 1fr 1fr;
+      grid-template-columns: 1.1fr 0.9fr 0.85fr 1.5fr 1.1fr 1fr;
       gap: 10px;
       padding: 14px 16px;
       margin-bottom: 14px;
@@ -197,7 +264,7 @@
       padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(6, 13, 34, 0.72);
+      background: var(--card-bg);
       color: var(--text);
       font-size: 13px;
       outline: none;
@@ -213,7 +280,7 @@
       width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      min-width: 1240px;
+      min-width: 1280px;
       font-size: 12.5px;
     }
     table.main-tbl thead th {
@@ -226,8 +293,8 @@
       text-transform: uppercase;
       color: var(--muted);
       padding: 12px 9px;
-      background: #0b1636;
-      border-bottom: 1px solid rgba(165, 180, 252, 0.45);
+      background: var(--sticky-bg);
+      border-bottom: 1px solid var(--sticky-border);
       white-space: nowrap;
       cursor: pointer;
     }
@@ -238,19 +305,6 @@
       vertical-align: top;
     }
     table.main-tbl tr:hover td { background: rgba(255, 255, 255, 0.04); }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.18);
-      color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .pill.ok { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.4); }
-    .pill.proxy { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
 
     .mini-btn {
       padding: 6px 10px;
@@ -291,8 +345,8 @@
       max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
-      background: #0b1636;
-      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: var(--modal-bg);
+      border: 1px solid var(--modal-border);
       border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       color: var(--text);
@@ -316,7 +370,7 @@
     }
     .mhs-box .lbl { font-size: 11px; color: var(--muted); }
     .mhs-box .val { font-size: 13px; font-weight: 700; margin-top: 2px; }
-    .sec-title { font-size: 12px; font-weight: 700; color: #93c5fd; margin: 12px 0 8px; }
+    .sec-title { font-size: 12px; font-weight: 700; color: var(--sec-title); margin: 12px 0 8px; }
     .toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .toggle-pill {
       display: inline-flex;
@@ -331,7 +385,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .toggle-pill.active { background: rgba(59, 130, 246, 0.32); border-color: #60a5fa; color: #eff6ff; }
+    .toggle-pill.active { background: var(--pill-active-bg); border-color: var(--pill-active-border); color: #ffffff; }
     .toggle-pill input { display: none; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 10px; }
@@ -344,8 +398,8 @@
       border-top: 1px solid rgba(148, 163, 184, 0.2);
     }
 
-    @media (max-width: 1100px) {
-      .filters { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 1180px) {
+      .filters { grid-template-columns: repeat(3, 1fr); }
       .matrix-grid-6 { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 960px) {
@@ -356,7 +410,7 @@
 <body>
   <div class="login-overlay" id="loginOverlay">
     <div class="glass login-card">
-      <h2>KATALOG IJAZAH NILJAH</h2>
+      <h2>Katalog NILJAH di Brankas kabinet</h2>
       <p>Masukkan PIN akses tim untuk membuka data.</p>
       <input type="password" id="pinInput" placeholder="Masukkan PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()">
       <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:10px;" id="btnLogin" onclick="submitLogin()">Masuk</button>
@@ -369,10 +423,14 @@
 
     <div class="glass topbar">
       <div class="brand">
-        <h1>KATALOG IJAZAH NILJAH</h1>
+        <h1>Katalog NILJAH di Brankas kabinet</h1>
         <span class="chip" id="countChip">Memuat...</span>
       </div>
       <div class="actions">
+        <div class="theme-switch" role="group" aria-label="Pilih tema warna">
+          <button type="button" class="theme-btn active" id="themeSunset" onclick="setTheme('sunset')">Sunset</button>
+          <button type="button" class="theme-btn" id="themeGreen" onclick="setTheme('green')">Hijau</button>
+        </div>
         <button type="button" class="btn" onclick="exportCsv()">Ekspor CSV</button>
         <button type="button" class="btn" onclick="muatData(false)">↻ Refresh</button>
         <button type="button" class="btn" onclick="logout()">Keluar</button>
@@ -381,15 +439,15 @@
 
     <div class="stats">
       <div class="glass stat">
-        <div class="stat-label">Total Data (Semua PIC)</div>
+        <div class="stat-label">Total Data (Keseluruhan)</div>
         <div class="stat-num" id="stTotal">0</div>
       </div>
       <div class="glass stat">
-        <div class="stat-label">Sudah Diambil (Semua PIC)</div>
+        <div class="stat-label">Sudah Diambil (Keseluruhan)</div>
         <div class="stat-num" id="stSudah">0</div>
       </div>
       <div class="glass stat">
-        <div class="stat-label">Belum Diambil (-) (Semua PIC)</div>
+        <div class="stat-label">Belum Diambil (-) (Keseluruhan)</div>
         <div class="stat-num" id="stBelum">0</div>
       </div>
     </div>
@@ -427,12 +485,12 @@
 
     <div class="glass filters">
       <div>
-        <label>Pencarian</label>
-        <input type="text" id="q" placeholder="Nama, NPM, Prodi, Map, Lokasi, PIC..." oninput="render()">
-      </div>
-      <div>
         <label>Program Studi</label>
         <select id="fProdi" onchange="render()"><option value="">Semua Prodi</option></select>
+      </div>
+      <div>
+        <label>Semester</label>
+        <select id="fSemester" onchange="render()"><option value="">Semua Semester</option></select>
       </div>
       <div>
         <label>Jenjang</label>
@@ -444,8 +502,12 @@
         </select>
       </div>
       <div>
-        <label>PIC</label>
-        <select id="fPic" onchange="render()"><option value="">Semua PIC</option></select>
+        <label>Pencarian</label>
+        <input type="text" id="q" placeholder="Nama, NPM, Prodi, Semester, Map, Lokasi..." oninput="render()">
+      </div>
+      <div>
+        <label>Lokasi</label>
+        <select id="fLokasi" onchange="render()"><option value="">Semua Lokasi</option></select>
       </div>
       <div>
         <label>Status</label>
@@ -461,7 +523,7 @@
     <div class="glass sorted-section">
       <div class="matrix-title">
         <span>Matriks Khusus Hasil Sortir / Filter</span>
-        <span class="chip" id="sortScopeChip">Semua PIC</span>
+        <span class="chip" id="sortScopeChip">Semua Lokasi</span>
       </div>
       <div class="matrix-grid-6">
         <div class="m-card sort-card"><div class="k">Jumlah Sortir</div><div class="v" id="sTotal">0</div></div>
@@ -472,11 +534,11 @@
         <div class="m-card sort-card"><div class="k">SKPI (V)</div><div class="v" id="sSkpi">0</div></div>
       </div>
 
-      <div class="pic-grid-wrap">
-        <table class="pic-table">
+      <div class="loc-grid-wrap">
+        <table class="loc-table">
           <thead>
             <tr>
-              <th>PIC / Orang</th>
+              <th>Lokasi</th>
               <th>Total Sortir</th>
               <th>Ijazah (V)</th>
               <th>Transkrip (V)</th>
@@ -485,7 +547,7 @@
               <th>Belum Diambil (-)</th>
             </tr>
           </thead>
-          <tbody id="picTbody"></tbody>
+          <tbody id="locTbody"></tbody>
         </table>
       </div>
     </div>
@@ -502,12 +564,12 @@
             <th>TRANSKRIP</th>
             <th>SKPI</th>
             <th onclick="cycleSort('prodi')">PRODI</th>
-            <th onclick="cycleSort('prodi')">JENJANG</th>
+            <th onclick="cycleSort('semester')">SEMESTER</th>
+            <th onclick="cycleSort('jenjang')">JENJANG</th>
             <th>KETERANGAN</th>
             <th onclick="cycleSort('diambil')">DIAMBIL PADA</th>
-            <th onclick="cycleSort('lokasi')">MAP</th>
+            <th onclick="cycleSort('map')">MAP</th>
             <th onclick="cycleSort('lokasi')">LOKASI</th>
-            <th onclick="cycleSort('pic')">PIC</th>
             <th>AKSI</th>
           </tr>
         </thead>
@@ -556,6 +618,10 @@
 
         <div class="grid-2">
           <div class="field">
+            <label>Semester</label>
+            <input type="text" id="editSemester" placeholder="Contoh: 2025/2026 Genap">
+          </div>
+          <div class="field">
             <label>Jenjang</label>
             <select id="editJenjang">
               <option value="S1">S1</option>
@@ -563,20 +629,16 @@
               <option value="S3">S3</option>
             </select>
           </div>
-          <div class="field">
-            <label>Map</label>
-            <input type="text" id="editMap" placeholder="Contoh: 2026">
-          </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Lokasi</label>
-            <input type="text" id="editLokasi" placeholder="Contoh: Laci 2233">
+            <label>Map</label>
+            <input type="text" id="editMap" placeholder="Contoh: 2026">
           </div>
           <div class="field">
-            <label>PIC</label>
-            <input type="text" id="editPic" placeholder="Nama penanggung jawab">
+            <label>Lokasi</label>
+            <input type="text" id="editLokasi" placeholder="Contoh: Laci 2233">
           </div>
         </div>
 
@@ -593,14 +655,24 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxqXT7nQLrj7t3YNh7qyYlLBSfK7VsJju81G40YDPTiPh7IDmCitV3HaIfXQYojHhzCYQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby-M_on3b-E_VXXmmgzZG2kDngprabWHjvLEFW0GXPiTlHCSeICn6Om67o4zzkLcwXq9g/exec';
 
     let sessionPin = sessionStorage.getItem('niljah_pin') || '';
     let rowsData = [];
     let filteredRows = [];
     let currentSort = 'no_asc';
+    let totalMatricesComputed = false;
+
+    function setTheme(theme) {
+      const next = theme === 'green' ? 'green' : 'sunset';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('niljah_theme', next);
+      document.getElementById('themeSunset').classList.toggle('active', next === 'sunset');
+      document.getElementById('themeGreen').classList.toggle('active', next === 'green');
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
+      setTheme(localStorage.getItem('niljah_theme') || 'sunset');
       if (sessionPin) {
         muatData(true);
       } else {
@@ -653,9 +725,7 @@
     }
 
     async function apiGetAll(pin) {
-      if (!API_URL) {
-        throw new Error('API_URL di index.html belum diisi.');
-      }
+      if (!API_URL) throw new Error('API_URL di index.html belum diisi.');
       try {
         return await apiGetAllJsonp(pin);
       } catch (jsonpErr) {
@@ -716,11 +786,11 @@
       b.textContent = '';
     }
 
-    function normPicKey(val) {
+    function normKey(val) {
       return String(val ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
     }
 
-    function formatPicLabel(val) {
+    function formatLabel(val) {
       const s = String(val ?? '').trim().replace(/\s+/g, ' ');
       if (!s) return '';
       if (s === s.toUpperCase() && s.length <= 5) return s;
@@ -728,7 +798,16 @@
     }
 
     function cycleSort(col) {
-      const map = { no: 'no_asc', nama: 'nama_asc', prodi: 'prodi_asc', diambil: 'diambil_desc', lokasi: 'lokasi_asc', pic: 'pic_asc' };
+      const map = {
+        no: 'no_asc',
+        nama: 'nama_asc',
+        prodi: 'prodi_asc',
+        semester: 'semester_asc',
+        jenjang: 'jenjang_asc',
+        diambil: 'diambil_desc',
+        map: 'map_asc',
+        lokasi: 'lokasi_asc'
+      };
       if (map[col]) {
         currentSort = map[col];
         render();
@@ -749,8 +828,14 @@
         document.getElementById('btnLogin').textContent = 'Masuk';
 
         rowsData = res.rows || [];
+        totalMatricesComputed = false;
+
         isiFilter('fProdi', 'Semua Prodi', rowsData.map(r => r.prodi));
-        isiFilterPic(rowsData);
+        isiFilter('fSemester', 'Semua Semester', rowsData.map(r => r.semester));
+        isiFilterLokasi(rowsData);
+
+        computeTotalMatrices(rowsData);
+        totalMatricesComputed = true;
         render();
       } catch (err) {
         document.getElementById('btnLogin').disabled = false;
@@ -777,21 +862,21 @@
       sel.value = (prev && uniq.includes(prev)) ? prev : '';
     }
 
-    function isiFilterPic(data) {
-      const sel = document.getElementById('fPic');
-      const prevKey = normPicKey(sel.value);
+    function isiFilterLokasi(data) {
+      const sel = document.getElementById('fLokasi');
+      const prevKey = normKey(sel.value);
       const map = new Map();
 
       data.forEach(r => {
-        const raw = String(r.pic || r.sourceSheet || '').trim();
-        const key = normPicKey(raw);
+        const raw = String(r.lokasi || '').trim();
+        const key = normKey(raw);
         if (key && !map.has(key)) {
-          map.set(key, formatPicLabel(raw));
+          map.set(key, formatLabel(raw));
         }
       });
 
       const entries = [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], 'id'));
-      sel.innerHTML = `<option value="">Semua PIC</option>` + entries.map(([key, label]) => `<option value="${esc(key)}">${esc(label)}</option>`).join('');
+      sel.innerHTML = `<option value="">Semua Lokasi</option>` + entries.map(([key, label]) => `<option value="${esc(key)}">${esc(label)}</option>`).join('');
       sel.value = (prevKey && map.has(prevKey)) ? prevKey : '';
     }
 
@@ -843,7 +928,7 @@
 
     function computeSortedMatrices(data) {
       let sudah = 0, ijazah = 0, transkrip = 0, skpi = 0;
-      const byPic = {};
+      const byLokasi = {};
 
       data.forEach(r => {
         const hasIj = isChecked(r.ijazah);
@@ -856,18 +941,18 @@
         if (hasSk) skpi++;
         if (isDone) sudah++;
 
-        const rawPic = String(r.pic || r.sourceSheet || '').trim();
-        const picKey = normPicKey(rawPic) || '__empty__';
-        const picLabel = formatPicLabel(rawPic) || '(Belum ada PIC)';
-        if (!byPic[picKey]) {
-          byPic[picKey] = { pic: picLabel, total: 0, ijazah: 0, transkrip: 0, skpi: 0, sudah: 0, belum: 0 };
+        const rawLoc = String(r.lokasi || '').trim();
+        const locKey = normKey(rawLoc) || '__empty__';
+        const locLabel = formatLabel(rawLoc) || '(Belum ada Lokasi)';
+        if (!byLokasi[locKey]) {
+          byLokasi[locKey] = { lokasi: locLabel, total: 0, ijazah: 0, transkrip: 0, skpi: 0, sudah: 0, belum: 0 };
         }
-        byPic[picKey].total++;
-        if (hasIj) byPic[picKey].ijazah++;
-        if (hasTr) byPic[picKey].transkrip++;
-        if (hasSk) byPic[picKey].skpi++;
-        if (isDone) byPic[picKey].sudah++;
-        else byPic[picKey].belum++;
+        byLokasi[locKey].total++;
+        if (hasIj) byLokasi[locKey].ijazah++;
+        if (hasTr) byLokasi[locKey].transkrip++;
+        if (hasSk) byLokasi[locKey].skpi++;
+        if (isDone) byLokasi[locKey].sudah++;
+        else byLokasi[locKey].belum++;
       });
 
       document.getElementById('sTotal').textContent = data.length;
@@ -877,13 +962,13 @@
       document.getElementById('sTranskrip').textContent = transkrip;
       document.getElementById('sSkpi').textContent = skpi;
 
-      const picList = Object.values(byPic).sort((a, b) => b.total - a.total || a.pic.localeCompare(b.pic, 'id'));
-      const picTbody = document.getElementById('picTbody');
-      picTbody.innerHTML = !picList.length
+      const locList = Object.values(byLokasi).sort((a, b) => b.total - a.total || a.lokasi.localeCompare(b.lokasi, 'id'));
+      const locTbody = document.getElementById('locTbody');
+      locTbody.innerHTML = !locList.length
         ? '<tr><td colspan="7" class="status-msg">Tidak ada data pada hasil sortir.</td></tr>'
-        : picList.map(p => `
+        : locList.map(p => `
             <tr>
-              <td><strong>${esc(p.pic)}</strong></td>
+              <td><strong>${esc(p.lokasi)}</strong></td>
               <td>${p.total}</td>
               <td>${p.ijazah}</td>
               <td>${p.transkrip}</td>
@@ -899,7 +984,9 @@
         if (mode === 'no_asc') return (parseFloat(a.no) || a.rowNumber) - (parseFloat(b.no) || b.rowNumber);
         if (mode === 'nama_asc') return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
         if (mode === 'prodi_asc') return String(a.prodi || '').localeCompare(String(b.prodi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
-        if (mode === 'pic_asc') return String(a.pic || '').localeCompare(String(b.pic || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'semester_asc') return String(a.semester || '').localeCompare(String(b.semester || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'jenjang_asc') return String(a.jenjang || '').localeCompare(String(b.jenjang || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        if (mode === 'map_asc') return String(a.map || '').localeCompare(String(b.map || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
         if (mode === 'lokasi_asc') return String(a.lokasi || '').localeCompare(String(b.lokasi || ''), 'id') || String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
         if (mode === 'diambil_desc') return (Date.parse(b.diambilPada || '') || 0) - (Date.parse(a.diambilPada || '') || 0);
         return 0;
@@ -908,38 +995,44 @@
     }
 
     function render() {
-      computeTotalMatrices(rowsData);
+      if (!totalMatricesComputed) {
+        computeTotalMatrices(rowsData);
+        totalMatricesComputed = true;
+      }
 
       const q = document.getElementById('q').value.toLowerCase().trim();
       const prodi = document.getElementById('fProdi').value;
+      const semester = document.getElementById('fSemester').value;
       const jenjang = document.getElementById('fJenjang').value;
-      const picSelect = document.getElementById('fPic');
-      const picKey = picSelect.value;
-      const picLabel = picSelect.selectedIndex > 0 ? picSelect.options[picSelect.selectedIndex].text : '';
+      const locSelect = document.getElementById('fLokasi');
+      const locKey = locSelect.value;
+      const locLabel = locSelect.selectedIndex > 0 ? locSelect.options[locSelect.selectedIndex].text : '';
       const status = document.getElementById('fStatus').value;
 
       const scopeParts = [];
-      if (picKey) scopeParts.push('PIC: ' + picLabel);
       if (prodi) scopeParts.push('Prodi: ' + prodi);
+      if (semester) scopeParts.push('Semester: ' + semester);
       if (jenjang) scopeParts.push(jenjang);
+      if (locKey) scopeParts.push('Lokasi: ' + locLabel);
       if (status) scopeParts.push('Status: ' + status);
       if (q) scopeParts.push('Cari: "' + q + '"');
-      document.getElementById('sortScopeChip').textContent = scopeParts.length ? scopeParts.join(' • ') : 'Semua PIC';
+      document.getElementById('sortScopeChip').textContent = scopeParts.length ? scopeParts.join(' • ') : 'Semua Lokasi';
 
       filteredRows = rowsData.filter(r => {
-        const rowPicKey = normPicKey(r.pic || r.sourceSheet || '');
+        const rowLocKey = normKey(r.lokasi || '');
         const done = isSudahDiambil(r);
         const st = String(r.status || '').trim();
 
         if (prodi && r.prodi !== prodi) return false;
+        if (semester && r.semester !== semester) return false;
         if (jenjang && r.jenjang !== jenjang) return false;
-        if (picKey && rowPicKey !== picKey) return false;
+        if (locKey && rowLocKey !== locKey) return false;
         if (status === '-' && done) return false;
         if (status === 'Sudah Diambil' && !done) return false;
         if (status === 'Pengambilan Diwakilkan' && st !== 'Pengambilan Diwakilkan') return false;
 
         if (q) {
-          const hay = [r.npm, r.nama, r.prodi, r.jenjang, r.map, r.lokasi, r.pic, r.keterangan, r.status, r.sourceSheet].join(' ').toLowerCase();
+          const hay = [r.npm, r.nama, r.prodi, r.semester, r.jenjang, r.map, r.lokasi, r.keterangan, r.status, r.sourceSheet].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -960,10 +1053,7 @@
 
       tbody.innerHTML = filteredRows.map(r => {
         const idx = rowsData.indexOf(r);
-        const done = isSudahDiambil(r);
-        const stLabel = done ? (r.status || 'Sudah Diambil') : '-';
-        const pillCls = stLabel === '-' ? 'pill' : (stLabel === 'Pengambilan Diwakilkan' ? 'pill proxy' : 'pill ok');
-        const picDisplay = formatPicLabel(r.pic || r.sourceSheet || '');
+        const locDisplay = formatLabel(r.lokasi || '');
 
         return `
           <tr>
@@ -974,12 +1064,12 @@
             <td>${isChecked(r.transkrip) ? 'V' : '-'}</td>
             <td>${isChecked(r.skpi) ? 'V' : '-'}</td>
             <td>${esc(r.prodi)}</td>
+            <td>${esc(r.semester)}</td>
             <td>${esc(r.jenjang)}</td>
             <td>${esc(r.keterangan)}</td>
             <td>${esc(r.diambilPada)}</td>
             <td>${esc(r.map)}</td>
-            <td>${esc(r.lokasi)}</td>
-            <td>${esc(picDisplay)}</td>
+            <td>${esc(locDisplay)}</td>
             <td><button type="button" class="mini-btn" onclick="openModal(${idx})">Edit</button></td>
           </tr>`;
       }).join('');
@@ -999,10 +1089,10 @@
       const st = String(r.status || '').trim();
       document.getElementById('editStatus').value = (!st || st === '-') ? '-' : st;
       document.getElementById('editTanggal').value = r.diambilPada || '';
+      document.getElementById('editSemester').value = r.semester || '';
       document.getElementById('editJenjang').value = (r.jenjang === 'S2' || r.jenjang === 'S3') ? r.jenjang : 'S1';
       document.getElementById('editMap').value = r.map || '';
       document.getElementById('editLokasi').value = r.lokasi || '';
-      document.getElementById('editPic').value = r.pic || r.sourceSheet || '';
       document.getElementById('editKet').value = r.keterangan || '';
 
       document.getElementById('modalBackdrop').classList.add('open');
@@ -1031,10 +1121,10 @@
         skpi: document.getElementById('chkSk').checked,
         status: document.getElementById('editStatus').value,
         diambilPada: document.getElementById('editTanggal').value.trim(),
+        semester: document.getElementById('editSemester').value.trim(),
         jenjang: document.getElementById('editJenjang').value,
         map: document.getElementById('editMap').value.trim(),
         lokasi: document.getElementById('editLokasi').value.trim(),
-        pic: document.getElementById('editPic').value.trim(),
         keterangan: document.getElementById('editKet').value.trim()
       };
 
@@ -1051,7 +1141,7 @@
     }
 
     function exportCsv() {
-      const headers = ['NO','NPM','NAMA','IJAZAH','TRANSKRIP','SKPI','PRODI','JENJANG','KETERANGAN','DIAMBIL_PADA','MAP','LOKASI','PIC','SHEET'];
+      const headers = ['NO','NPM','NAMA','IJAZAH','TRANSKRIP','SKPI','PRODI','SEMESTER','JENJANG','KETERANGAN','DIAMBIL_PADA','MAP','LOKASI','SHEET'];
       const lines = [headers.join(',')];
       filteredRows.forEach(r => {
         const vals = [
@@ -1059,8 +1149,8 @@
           isChecked(r.ijazah) ? 'V' : '-',
           isChecked(r.transkrip) ? 'V' : '-',
           isChecked(r.skpi) ? 'V' : '-',
-          r.prodi, r.jenjang, r.keterangan, r.diambilPada, r.map, r.lokasi,
-          formatPicLabel(r.pic || r.sourceSheet || ''), r.sourceSheet
+          r.prodi, r.semester, r.jenjang, r.keterangan, r.diambilPada, r.map,
+          formatLabel(r.lokasi || ''), r.sourceSheet
         ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
         lines.push(vals.join(','));
       });
